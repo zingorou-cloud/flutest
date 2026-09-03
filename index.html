@@ -6,6 +6,20 @@
   <title>2025年インフルエンザ流行状況（日本）｜毎週更新</title>
   <meta name="description" content="日本の2025年インフルエンザ流行状況を毎週更新。定点当たり報告数の推移をグラフで表示。" />
   <link rel="icon" href="assets/icon.png" />
+  <link rel="canonical" href="https://zingorou-cloud.github.io/flutest/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="インフルエンザ流行状況（日本）" />
+  <meta property="og:title" content="2025年インフルエンザ流行状況（日本）｜毎週更新" />
+  <meta property="og:description" content="定点当たり報告数の推移を毎週更新でグラフ表示。厚生労働省・IDWRのデータをもとに、今シーズンの流行状況をひと目で確認できます。" />
+  <meta property="og:url" content="https://zingorou-cloud.github.io/flutest/" />
+  <meta property="og:image" content="https://zingorou-cloud.github.io/flutest/assets/ogp.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2025年インフルエンザ流行状況（日本）｜毎週更新" />
+  <meta name="twitter:description" content="定点当たり報告数の推移を毎週更新でグラフ表示。今シーズンの流行状況をひと目で確認。" />
+  <meta name="twitter:image" content="https://zingorou-cloud.github.io/flutest/assets/ogp.png" />
   <style>
     body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;line-height:1.6;margin:24px}
     .wrap{max-width:900px;margin:auto}
@@ -16,6 +30,13 @@
     th,td{border:1px solid #ddd;padding:8px;text-align:left}
     th{white-space:nowrap}
     footer{margin:32px 0;opacity:.8;font-size:.9rem}
+    .news{list-style:none;padding:0;margin:0}
+    .news li{padding:8px 0;border-bottom:1px solid #eee}
+    .news time{display:inline-block;min-width:6.5em;font-variant-numeric:tabular-nums;opacity:.75;margin-right:8px}
+    .share{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+    .share a,.share button{display:inline-block;padding:8px 14px;border:1px solid #ccc;border-radius:6px;background:#fafafa;color:inherit;text-decoration:none;font:inherit;cursor:pointer}
+    .share a:hover,.share button:hover{background:#f0f0f0}
+    #copied{font-size:.9rem;opacity:.8;margin-left:4px}
   </style>
 </head>
 <body>
@@ -30,6 +51,20 @@
 
   <h2>データ（抜粋）</h2>
   <div id="table"></div>
+
+  <h2 id="news">お知らせ</h2>
+  <ul class="news" aria-labelledby="news">
+    <li><time datetime="2026-09-03">2026-09-03</time>サイトを公開しました。データは毎週更新します。</li>
+  </ul>
+
+  <h2 id="share">このページを共有</h2>
+  <p class="note">流行状況の共有にご活用ください。引用・リンクは自由です。</p>
+  <div class="share" aria-labelledby="share">
+    <a id="share-x" href="#" target="_blank" rel="noopener">X（Twitter）で共有</a>
+    <a id="share-line" href="#" target="_blank" rel="noopener">LINEで送る</a>
+    <a id="share-fb" href="#" target="_blank" rel="noopener">Facebookで共有</a>
+    <button type="button" id="copy-url">URLをコピー</button><span id="copied" aria-live="polite"></span>
+  </div>
 
   <footer>
     <p>出典：厚生労働省「インフルエンザ発生状況」、感染症発生動向調査（IDWR）ほか。医療上の助言ではありません。</p>
@@ -92,7 +127,23 @@ function renderChart(rows){
   });
 }
 
+function setupShare(){
+  const url = location.href.split('#')[0];
+  const title = document.title;
+  const u = encodeURIComponent(url), t = encodeURIComponent(title);
+  document.getElementById('share-x').href = `https://twitter.com/intent/tweet?text=${t}&url=${u}&hashtags=${encodeURIComponent('インフルエンザ,流行状況')}`;
+  document.getElementById('share-line').href = `https://social-plugins.line.me/lineit/share?url=${u}`;
+  document.getElementById('share-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${u}`;
+  document.getElementById('copy-url').addEventListener('click', async () => {
+    const msg = document.getElementById('copied');
+    try { await navigator.clipboard.writeText(url); msg.textContent = 'コピーしました'; }
+    catch { msg.textContent = url; }
+    setTimeout(() => { msg.textContent = ''; }, 3000);
+  });
+}
+
 (async () => {
+  setupShare();
   const rows = await loadCSV('data/influenza_2025.csv');
   document.getElementById('updated').textContent = new Date().toLocaleDateString('ja-JP');
   renderChart(rows);
